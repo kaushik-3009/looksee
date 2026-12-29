@@ -1,117 +1,90 @@
-<img src="Looksee/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="132" align="right" alt="Looksee app icon: a wooden hand mirror in front of red curtains" />
+<div align="center">
+  <img src="Looksee/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="112" alt="Looksee app icon" />
+  <h1>Looksee</h1>
+  <p><strong>A quick, private camera check from your Mac’s menu bar.</strong></p>
+  <p>Look your best before a call, recording, or stream. Open a live mirror, adjust your setup, and close it when you’re ready.</p>
+</div>
 
-# Looksee
+---
 
-**A quick look before you go on camera, right from the menu bar.** Looksee is an original macOS app written in Swift with SwiftUI and AppKit. Click the camera icon in the menu bar and a small bubble opens under it with a live, mirrored view from your Mac camera. Click again, press Escape, or click outside to close it. The camera turns off when the panel closes.
+Looksee is a native macOS camera companion built with SwiftUI and AppKit. It lives in the menu bar, opens instantly, and keeps camera frames and audio analysis on your Mac. No account, ads, analytics, or network connection.
 
-<br clear="right" />
+## At a glance
 
-## What it does
-
-| Feature | How it works |
-| --- | --- |
-| Menu bar mirror | Left-click the icon to toggle the panel. Right-click for a menu with cameras, mode switch, Settings, and Quit. |
-| Camera switching | Pick any connected camera from the hover toolbar, the right-click menu, or Settings. |
-| Snap | Hover over the camera and click the white camera button, or press Space while the mirror is focused. Draw with eight marker colors, undo, clear, copy, save to Photos, or save a PNG to a folder. |
-| Polaroid Snap card | Exports a 1000 × 1220 PNG card with a paper border, the date in a handwritten font, a small footer, and your marker strokes on top. |
-| Mic check | Shows a live input-level meter in the top-left corner. Audio is analyzed in memory only. It is never recorded or sent. |
-| Reactions | Optional menu in the hover toolbar that triggers macOS Reactions such as hearts, balloons, and fireworks. Requires macOS 14 or later and Reactions enabled in Control Center → Video Effects. |
-| Smart Window | Drag the popover away from the menu bar to detach it into a resizable, draggable floating window. It can stay in front of other apps, close when unfocused, and lock to a 3:2 shape. |
-| Window masks | Rounded bubble, square, or circle. The circle is a clean camera bubble for screen recordings and streams. |
-| Window placement | Pick one of nine starting positions and the display to use. |
-| Notch Trigger | Click the empty menu bar strip behind a MacBook notch to open or close the mirror. Only available on Macs with a notch. |
-| Menu bar icons | Choose from eight symbols. |
-| Camera controls | Mirror, rotation by 90°, 180°, or 270°, and camera or microphone selection. |
-| Privacy | No accounts, no analytics, no ads, and no network code. Camera frames, Snaps, and mic levels stay on the Mac. |
+- **Live mirror:** open a compact popover or detach it into a resizable floating window.
+- **Camera setup:** switch cameras, mirror the preview, and rotate it in 90° steps.
+- **Quick Snaps:** freeze a frame, annotate it, then copy, save as a PNG card, or add it to Photos.
+- **Mic check:** see a live input level meter; audio is analyzed in memory and never recorded.
+- **A window that fits your setup:** choose rounded, square, or circular masks, display, placement, and floating behavior.
+- **Optional macOS Reactions:** trigger built-in video reactions from the toolbar (macOS 14+).
+- **Notch Trigger:** open the mirror from the empty menu bar area behind a MacBook notch.
 
 ## Requirements
 
 - macOS 14 Sonoma or later
-- Xcode 16 or later (the project uses the Xcode 14+ project format)
+- Xcode 16 or later to build from source
+- A built-in or connected camera for the live mirror
 
-## Build and run
+## Build and launch
 
-1. Open `Looksee.xcodeproj` in Xcode.
-2. Select the **Looksee** scheme and a **My Mac** destination.
-3. Press **⌘R**.
-
-Or build from Terminal on a Mac:
+Clone the repository, open `Looksee.xcodeproj` in Xcode, select the **Looksee** scheme and **My Mac**, then press **⌘R**. Or build from Terminal:
 
 ```bash
 ./scripts/build.sh
 open build/Build/Products/Release/Looksee.app
 ```
 
-Looksee has no Dock icon (`LSUIElement`). Look for the camera symbol in the menu bar. On first use, macOS asks for camera access. Allow it to see the live view. Microphone and Photos access are requested only when you turn on the mic check or save a Snap to Photos.
+The local build uses ad-hoc signing and does not require a developer account. The app has no Dock icon; find its camera icon in the menu bar. macOS asks for camera permission on first use. Microphone and Photos permissions are requested only when you enable the mic check or save to Photos.
 
-The project signs locally with an ad-hoc identity (`-`), so it runs without a developer account. To distribute it, set your team in Xcode under Signing & Capabilities.
+## First use
 
-## Using Looksee
+1. Click the camera icon in the menu bar and allow camera access.
+2. Hover over the preview to reveal the controls.
+3. Switch cameras or enable the mic meter if you need them.
+4. Click the shutter to capture a Snap. Draw with a marker, undo, clear, copy, or save.
+5. Drag the preview to detach it into a floating window. Open **Settings** for window shape, placement, and behavior.
 
-- **Open or close:** left-click the menu bar icon. Click the icon again, press Escape, or click outside the popover.
-- **Show the controls:** move the pointer over the camera feed. The controls fade out when the pointer leaves, so the feed stays clean for recordings.
-- **Take a Snap:** click the white camera button. Space also works while the mirror panel is focused.
-- **Detach the popover:** drag anywhere on the camera feed. It becomes a Smart Window. Drag its background to move it and drag its edges to resize it.
-- **Close a Snap:** press Escape or click the X to discard it.
-- **Right-click the menu bar icon:** choose a camera, switch between Popover and Smart Window, open Settings, or quit.
-- **Settings:** open from the gear button in the mirror, the right-click menu, or the menu bar menu.
+Left-click the menu bar icon to toggle the mirror. Press **Escape** or click outside to close it. Right-click the icon for camera selection, window mode, Settings, and Quit.
 
-## Project layout
+## Privacy
 
-```text
-Looksee/
-  App/
-    LookseeMain.swift            AppKit entry point, accessory app policy
-    AppDelegate.swift            Status item, menu, bindings, window coordination
-    PanelController.swift        Camera panel, popover/smart window, dragging, masks, snaps
-    SettingsWindowController.swift
-  Models/
-    AppModels.swift              Window options, markers, devices, reactions
-    AppSettings.swift            UserDefaults-backed preferences
-    AppModel.swift               Shared Snap draft and toast state
-  Services/
-    CameraController.swift       AVCaptureSession, preview, snapshots, reactions
-    MicrophoneMonitor.swift      Audio input level meter
-    SnapRenderer.swift           Polaroid card composition and PNG export
-    NotchTriggerController.swift Invisible click area behind the notch
-  Views/
-    MirrorRootView.swift         Camera stage, states, hover toolbar, dragging
-    CameraPreviewView.swift      AVCaptureVideoPreviewLayer host
-    SnapEditorView.swift         Marker drawing and saving
-    SettingsView.swift           Sidebar settings window
-    Components.swift             Buttons, bubble shape, mic meter
-  Resources/
-    Assets.xcassets/AppIcon.appiconset
-    Info.plist                   Usage descriptions, LSUIElement, bundle metadata
-scripts/
-  build.sh                       One-command xcodebuild wrapper
-  generate_xcodeproj.py          Regenerates the .xcodeproj when files change
-docs/
-  icon.svg                       Vector source for the app icon
-```
+Looksee has no network code, account, analytics, or advertising. Live video is displayed locally. The mic check computes an input level in memory and does not record audio. Snaps are saved only when you choose a destination.
 
-The Xcode project has no third-party dependencies. System frameworks used: AVFoundation, AppKit, Combine, CoreGraphics, CoreImage, CoreText, Photos, QuartzCore, SwiftUI, and UniformTypeIdentifiers.
+## Development
 
-## Regenerating the Xcode project
+There are no third-party dependencies. The app uses Apple frameworks including AVFoundation, AppKit, SwiftUI, Photos, Core Image, and Core Text. The project targets macOS 14 and uses the Xcode project format supported by Xcode 14+.
 
-If you add, rename, or remove Swift files, run:
+After adding, renaming, or removing Swift source files, regenerate the project references:
 
 ```bash
 python3 scripts/generate_xcodeproj.py
 ```
 
-The script discovers files under `Looksee/App`, `Models`, `Services`, `Views`, and `Resources`, then rewrites `project.pbxproj` and the shared scheme.
+Then build with `./scripts/build.sh`. For a Debug build, use `./scripts/build.sh Debug`. The build output is written to `build/` (ignored by Git).
 
-## Verification notes
+The app requires the macOS SDK and camera hardware for full validation. On Linux, Xcode builds, permission prompts, camera behavior, and visual review are unavailable; portable project metadata checks are not a substitute for a macOS build.
 
-This project was authored in a Linux environment without the macOS SDK or Xcode. Every Swift source file passes `swiftc -frontend -parse` with Swift 6.2.3, and the Xcode project file was opened with an Xcode project parser. **The app has not been compiled, run, or visually reviewed on macOS yet.** Open it in Xcode on a Mac to build it and test camera, microphone, Photos, and notch behavior with real hardware.
+## Project map
 
-## About the design
+```text
+Looksee/       App entry point, camera and mic services, models, and SwiftUI views
+Looksee.xcodeproj/  Xcode project and shared Looksee scheme
+scripts/       Build wrapper and project generator
+docs/          App icon source artwork
+```
 
-Looksee is an original project. All code, artwork, and copy in this repository are original.
+## Contributing
 
-The app icon was drawn as a vector illustration (`docs/icon.svg`). It shows a wooden hand mirror in front of red theater curtains. The PNG set in `AppIcon.appiconset` is rendered from that SVG.
+Bug reports and focused improvements are welcome. Please include your macOS version, steps to reproduce, expected behavior, and any relevant screenshots. Avoid attaching camera images or other private media. Build and exercise changes on macOS when they touch camera, microphone, Photos, window, or permission behavior.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Launch video
+
+A silent 10-second product hook is available at [`promo/looksee-hook.mp4`](promo/looksee-hook.mp4). It uses a restrained, slower scene cadence and avoids flashing. Re-render it with Python 3, Pillow, and FFmpeg:
+
+```bash
+python3 scripts/render_hook.py
+```

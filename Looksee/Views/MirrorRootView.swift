@@ -367,12 +367,17 @@ private struct CameraMessageView: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.9))
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.96))
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(Color.white.opacity(0.11)))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+                .accessibilityHidden(true)
 
             Text(title)
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
 
             Text(message)
                 .font(.system(size: 12.5))
@@ -394,8 +399,9 @@ private struct CameraMessageView: View {
             }
         }
         .padding(22)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.black.opacity(0.64)))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.10), lineWidth: 1))
+        .frame(maxWidth: 340)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
         .padding(20)
     }
 }

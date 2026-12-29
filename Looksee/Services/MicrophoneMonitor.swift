@@ -59,7 +59,9 @@ final class MicrophoneMonitor: NSObject, ObservableObject {
     }
 
     func refreshDevices() {
-        let found = Self.discoverAudioDevices().map { AudioInputOption(id: $0.uniqueID, name: $0.localizedName) }
+        let found = Self.discoverAudioDevices()
+            .map { AudioInputOption(id: $0.uniqueID, name: $0.localizedName) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         if found != devices {
             devices = found
         }
