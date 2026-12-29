@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="tile">
+      <rect x="92" y="92" width="840" height="840" rx="190"/>
+    </clipPath>
+    <clipPath id="glassClip">
+      <ellipse cx="512" cy="403" rx="172" ry="207"/>
+    </clipPath>
+    <linearGradient id="curtain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#93212F"/>
+      <stop offset="0.52" stop-color="#661522"/>
+      <stop offset="1" stop-color="#36080F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.41" r="0.62">
+      <stop offset="0" stop-color="#FFDB9E" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#D18B50" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#D18B50" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#86542E"/>
+      <stop offset="0.15" stop-color="#D9A56A"/>
+      <stop offset="0.38" stop-color="#B47A45"/>
+      <stop offset="0.6" stop-color="#8B5932"/>
+      <stop offset="0.8" stop-color="#E4B279"/>
+      <stop offset="1" stop-color="#8A5831"/>
+    </linearGradient>
+    <linearGradient id="woodHandle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#744521"/>
+      <stop offset="0.24" stop-color="#D9A268"/>
+      <stop offset="0.55" stop-color="#A66F3F"/>
+      <stop offset="0.8" stop-color="#C28D57"/>
+      <stop offset="1" stop-color="#6D401E"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0.12" y1="0" x2="0.88" y2="1">
+      <stop offset="0" stop-color="#FAFEFF"/>
+      <stop offset="0.34" stop-color="#DAF3F9"/>
+      <stop offset="0.68" stop-color="#A6D8E7"/>
+      <stop offset="1" stop-color="#74B2C8"/>
+    </linearGradient>
+    <radialGradient id="glassShade" cx="0.64" cy="0.66" r="0.72">
+      <stop offset="0" stop-color="#2A667C" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#2A667C" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur10" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="blur4" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect x="92" y="92" width="840" height="840" fill="url(#curtain)"/>
+
+    <!-- Curtain folds on the left and right edges -->
+    <g>
+      <path d="M96 92 C 164 310 100 640 160 932 L 236 932 C 178 640 244 310 174 92 Z" fill="#EA6B7C" opacity="0.20"/>
+      <path d="M188 92 C 250 310 184 650 244 932 L 326 932 C 266 650 334 310 270 92 Z" fill="#25050A" opacity="0.32"/>
+      <path d="M282 92 C 330 330 286 640 330 932 L 390 932 C 346 640 388 330 342 92 Z" fill="#EA6B7C" opacity="0.10"/>
+      <path d="M928 92 C 860 310 924 640 864 932 L 788 932 C 846 640 780 310 850 92 Z" fill="#EA6B7C" opacity="0.20"/>
+      <path d="M836 92 C 774 310 840 650 780 932 L 698 932 C 758 650 690 310 754 92 Z" fill="#25050A" opacity="0.32"/>
+      <path d="M742 92 C 694 330 738 640 694 932 L 634 932 C 678 640 636 330 682 92 Z" fill="#EA6B7C" opacity="0.10"/>
+    </g>
+
+    <!-- Warm light behind the mirror -->
+    <circle cx="512" cy="420" r="430" fill="url(#glow)"/>
+
+    <!-- Small stars -->
+    <g fill="#FFE4B4">
+      <path d="M198 178 Q202 218 242 222 Q202 226 198 266 Q194 226 154 222 Q194 218 198 178 Z" opacity="0.55"/>
+      <path d="M832 208 Q835 238 865 241 Q835 244 832 274 Q829 244 799 241 Q829 238 832 208 Z" opacity="0.42"/>
+      <path d="M786 742 Q789 766 813 769 Q789 772 786 796 Q783 772 759 769 Q783 766 786 742 Z" opacity="0.38"/>
+      <path d="M232 756 Q235 780 259 783 Q235 786 232 810 Q229 786 205 783 Q229 780 232 756 Z" opacity="0.32"/>
+    </g>
+
+    <!-- Soft shadow under the mirror -->
+    <ellipse cx="520" cy="668" rx="196" ry="44" fill="#160306" opacity="0.55" filter="url(#blur10)"/>
+
+    <!-- Wooden handle -->
+    <path d="M466 596 H558 C558 662 540 700 543 748 L548 818 C549 846 534 866 512 866 C490 866 475 846 476 818 L481 748 C484 700 466 662 466 596 Z" fill="url(#woodHandle)" stroke="#3D2010" stroke-opacity="0.6" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M489 632 C481 698 488 730 486 764 L483 812" fill="none" stroke="#FFE2B8" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round"/>
+    <path d="M541 640 C546 694 538 736 543 800" fill="none" stroke="#351A0B" stroke-opacity="0.28" stroke-width="9" stroke-linecap="round"/>
+
+    <!-- Mirror frame -->
+    <ellipse cx="514" cy="410" rx="226" ry="261" fill="#160306" opacity="0.45" filter="url(#blur10)"/>
+    <ellipse cx="512" cy="403" rx="220" ry="255" fill="url(#wood)" stroke="#3A1F0F" stroke-opacity="0.7" stroke-width="8"/>
+    <ellipse cx="512" cy="403" rx="210" ry="245" fill="none" stroke="#FFE0B4" stroke-opacity="0.28" stroke-width="4"/>
+    <ellipse cx="512" cy="403" rx="184" ry="219" fill="none" stroke="#3C2010" stroke-opacity="0.5" stroke-width="7"/>
+    <path d="M328 322 C 348 246 418 172 510 157" fill="none" stroke="#FFF1DA" stroke-opacity="0.35" stroke-width="9" stroke-linecap="round" filter="url(#blur4)"/>
+
+    <!-- Glass -->
+    <ellipse cx="512" cy="403" rx="172" ry="207" fill="url(#glass)" stroke="#452614" stroke-opacity="0.85" stroke-width="9"/>
+    <g clip-path="url(#glassClip)">
+      <circle cx="572" cy="472" r="270" fill="url(#glassShade)"/>
+      <path d="M340 344 L 528 198 L 592 198 L 360 412 Z" fill="#FFFFFF" opacity="0.34"/>
+      <path d="M382 448 L 604 266 L 624 266 L 408 474 Z" fill="#FFFFFF" opacity="0.19"/>
+      <path d="M362 306 C 394 244 458 208 536 205" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="12" stroke-linecap="round"/>
+      <path d="M582 258 Q586 284 612 288 Q586 292 582 318 Q578 292 552 288 Q578 284 582 258 Z" fill="#FFFFFF" opacity="0.88"/>
+      <path d="M618 322 Q620 338 636 340 Q620 342 618 358 Q616 342 600 340 Q616 338 618 322 Z" fill="#FFFFFF" opacity="0.62"/>
+      <ellipse cx="512" cy="611" rx="158" ry="14" fill="#FFFFFF" opacity="0.18"/>
+    </g>
+    <ellipse cx="512" cy="403" rx="172" ry="207" fill="none" stroke="#FFEFD8" stroke-opacity="0.22" stroke-width="3"/>
+  </g>
+
+  <!-- Subtle rim light on the tile -->
+  <rect x="95" y="95" width="834" height="834" rx="187" fill="none" stroke="#FFD8BE" stroke-opacity="0.16" stroke-width="4"/>
+</svg>

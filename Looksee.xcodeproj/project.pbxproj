@@ -1,0 +1,375 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C646C3359893EA0A56C07F2D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68514BA4A80E02E5FE095468 /* AppDelegate.swift */; };
+		51144DC5D7E0229E6D9A0CD6 /* LookseeMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1631454A43948E4224598927 /* LookseeMain.swift */; };
+		F9472F2B32941D6E88C9EB4C /* PanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 967091484BFDCC47287B9403 /* PanelController.swift */; };
+		0E5C3E3B4A127555A2FF929D /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360C7E577BD49E2110CEE5CC /* SettingsWindowController.swift */; };
+		45140515F895851F868358A7 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E87FC9D448A1809920136848 /* AppModel.swift */; };
+		E060953DB0658AE12973F9CD /* AppModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAB376C618CCF4BA42DA70FB /* AppModels.swift */; };
+		F5D30CA5EFD4145E94AAD7DA /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC90F5114F73EF7A9A26257 /* AppSettings.swift */; };
+		FCC3559285CD7D2665755723 /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717DEDD206711CE26F5595EC /* CameraController.swift */; };
+		57E18A50C476D0198C5D33C7 /* MicrophoneMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 173D54A4B6534246B36555D8 /* MicrophoneMonitor.swift */; };
+		3962267CF8D03702929C8086 /* NotchTriggerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9F07C3C708471D08A162E8 /* NotchTriggerController.swift */; };
+		A2395D93B120C09BCD588D6D /* SnapRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C45B39A6A0AF8B165FCAA9 /* SnapRenderer.swift */; };
+		E18D11D750C6EA3E77064FEE /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353CD268A151F155D872C5D2 /* CameraPreviewView.swift */; };
+		166FA567F09598807B67DC1C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC59E25BE2F3C16932686C81 /* Components.swift */; };
+		9382F7011E1875285B62FCEA /* MirrorRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9865EC901C10D0031652C90 /* MirrorRootView.swift */; };
+		9DF8D6935B70657997C1019A /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C7AE2AE93E1FC284B0CC02 /* SettingsView.swift */; };
+		68C7BD576E4067A1C9CAD8CB /* SnapEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03214F0D349EBF407F032A8C /* SnapEditorView.swift */; };
+		0DAE6A04B1DFBC92F66BEC43 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E503F80FF94C1FA9C00F5708 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		68514BA4A80E02E5FE095468 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		1631454A43948E4224598927 /* LookseeMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookseeMain.swift; sourceTree = "<group>"; };
+		967091484BFDCC47287B9403 /* PanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelController.swift; sourceTree = "<group>"; };
+		360C7E577BD49E2110CEE5CC /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		E87FC9D448A1809920136848 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		FAB376C618CCF4BA42DA70FB /* AppModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModels.swift; sourceTree = "<group>"; };
+		7CC90F5114F73EF7A9A26257 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		717DEDD206711CE26F5595EC /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
+		173D54A4B6534246B36555D8 /* MicrophoneMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneMonitor.swift; sourceTree = "<group>"; };
+		4A9F07C3C708471D08A162E8 /* NotchTriggerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchTriggerController.swift; sourceTree = "<group>"; };
+		D1C45B39A6A0AF8B165FCAA9 /* SnapRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapRenderer.swift; sourceTree = "<group>"; };
+		353CD268A151F155D872C5D2 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		EC59E25BE2F3C16932686C81 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		F9865EC901C10D0031652C90 /* MirrorRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorRootView.swift; sourceTree = "<group>"; };
+		C1C7AE2AE93E1FC284B0CC02 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		03214F0D349EBF407F032A8C /* SnapEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapEditorView.swift; sourceTree = "<group>"; };
+		E503F80FF94C1FA9C00F5708 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BC343606A89E8644591D7838 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		3CD2E0AF1E1AD0B3EDCC6B23 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		29B18E6700C331309DB24ACD /* Looksee.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Looksee.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		424153ED3CD079DB4DB459AF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E90B6EA1D6012BF9A4FD7560 = {
+			isa = PBXGroup;
+			children = (
+				3CD2E0AF1E1AD0B3EDCC6B23 /* README.md */,
+				9D1451D3C403DC8E390C0B09 /* Looksee */,
+				2F3A6B1E78F896718625FF06 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+
+		2F3A6B1E78F896718625FF06 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				29B18E6700C331309DB24ACD /* Looksee.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		9D1451D3C403DC8E390C0B09 /* Looksee */ = {
+			isa = PBXGroup;
+			children = (
+				F9F4601B35A8D2BF0FC7EB60 /* App */,
+				8CC62E23AA446505AFC3002F /* Models */,
+				CBEBA9A7D1C558214AA11A58 /* Services */,
+				FBF3C31135C4154347C17D80 /* Views */,
+				9A5AB02CAB2AA75D438CE676 /* Resources */,
+			);
+			path = Looksee;
+			sourceTree = "<group>";
+		};
+
+		F9F4601B35A8D2BF0FC7EB60 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				68514BA4A80E02E5FE095468,
+				1631454A43948E4224598927,
+				967091484BFDCC47287B9403,
+				360C7E577BD49E2110CEE5CC,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		8CC62E23AA446505AFC3002F /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				E87FC9D448A1809920136848,
+				FAB376C618CCF4BA42DA70FB,
+				7CC90F5114F73EF7A9A26257,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		CBEBA9A7D1C558214AA11A58 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				717DEDD206711CE26F5595EC,
+				173D54A4B6534246B36555D8,
+				4A9F07C3C708471D08A162E8,
+				D1C45B39A6A0AF8B165FCAA9,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		FBF3C31135C4154347C17D80 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				353CD268A151F155D872C5D2,
+				EC59E25BE2F3C16932686C81,
+				F9865EC901C10D0031652C90,
+				C1C7AE2AE93E1FC284B0CC02,
+				03214F0D349EBF407F032A8C,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		9A5AB02CAB2AA75D438CE676 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E503F80FF94C1FA9C00F5708,
+				BC343606A89E8644591D7838,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2FA550A0736BFE553ABFE38C /* Looksee */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 354589B28580510B6EC24620 /* Build configuration list for PBXNativeTarget "Looksee" */;
+			buildPhases = (
+				7A70D71C385290AF96BF1031 /* Sources */,
+				424153ED3CD079DB4DB459AF /* Frameworks */,
+				285BB1C1430063331E9F5DD0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Looksee;
+			productName = Looksee;
+			productReference = 29B18E6700C331309DB24ACD /* Looksee.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1881D81E39D7ED2391CC8A06 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2FA550A0736BFE553ABFE38C = {
+						CreatedOnToolsVersion = 16.0;
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 1F4E3D13C2320EDA50221924 /* Build configuration list for PBXProject "Looksee" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E90B6EA1D6012BF9A4FD7560;
+			productRefGroup = 2F3A6B1E78F896718625FF06 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2FA550A0736BFE553ABFE38C /* Looksee */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		285BB1C1430063331E9F5DD0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0DAE6A04B1DFBC92F66BEC43 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7A70D71C385290AF96BF1031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C646C3359893EA0A56C07F2D /* AppDelegate.swift in Sources */,
+				51144DC5D7E0229E6D9A0CD6 /* LookseeMain.swift in Sources */,
+				F9472F2B32941D6E88C9EB4C /* PanelController.swift in Sources */,
+				0E5C3E3B4A127555A2FF929D /* SettingsWindowController.swift in Sources */,
+				45140515F895851F868358A7 /* AppModel.swift in Sources */,
+				E060953DB0658AE12973F9CD /* AppModels.swift in Sources */,
+				F5D30CA5EFD4145E94AAD7DA /* AppSettings.swift in Sources */,
+				FCC3559285CD7D2665755723 /* CameraController.swift in Sources */,
+				57E18A50C476D0198C5D33C7 /* MicrophoneMonitor.swift in Sources */,
+				3962267CF8D03702929C8086 /* NotchTriggerController.swift in Sources */,
+				A2395D93B120C09BCD588D6D /* SnapRenderer.swift in Sources */,
+				E18D11D750C6EA3E77064FEE /* CameraPreviewView.swift in Sources */,
+				166FA567F09598807B67DC1C /* Components.swift in Sources */,
+				9382F7011E1875285B62FCEA /* MirrorRootView.swift in Sources */,
+				9DF8D6935B70657997C1019A /* SettingsView.swift in Sources */,
+				68C7BD576E4067A1C9CAD8CB /* SnapEditorView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4A43692AD8BCEEB8B727C85B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+
+		C28449456A5A705A7479770B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+
+		4D8F6610AF6606489ED8DFBC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Looksee/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.looksee;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+
+		3DDF142C91E4BE3A6BA5A69E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Looksee/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.looksee;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1F4E3D13C2320EDA50221924 /* Build configuration list for PBXProject "Looksee" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A43692AD8BCEEB8B727C85B /* Debug */,
+				C28449456A5A705A7479770B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		354589B28580510B6EC24620 /* Build configuration list for PBXNativeTarget "Looksee" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D8F6610AF6606489ED8DFBC /* Debug */,
+				3DDF142C91E4BE3A6BA5A69E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = 1881D81E39D7ED2391CC8A06 /* Project object */;
+}
