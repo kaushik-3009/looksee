@@ -83,8 +83,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## Launch video
 
-A silent 10-second product hook is available at [`promo/looksee-hook.mp4`](promo/looksee-hook.mp4). It uses a restrained, slower scene cadence and avoids flashing. Re-render it with Python 3, Pillow, and FFmpeg:
-
-```bash
-python3 scripts/render_hook.py
-```
+A silent 10-second, 30-scene launch hook is available at [`promo/looksee-hook.mp4`](promo/looksee-hook.mp4). It follows the Viral Hook Launch format, with varied Mac and Snap scenes and cuts that slow toward the final name card. The format has rapid, high-contrast cuts in its first second; see [promo/README.md](promo/README.md) for details.
