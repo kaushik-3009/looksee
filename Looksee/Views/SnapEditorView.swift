@@ -78,8 +78,14 @@ struct SnapEditorView: View {
             Spacer(minLength: 6)
 
             ControlButton(systemName: "doc.on.doc", help: "Copy Snap", action: copyToPasteboard)
-            ControlButton(systemName: "folder", help: "Save to Folder…", action: saveToFolder)
-            PillButton(title: "Save to Photos", systemName: "photo", prominent: true, compact: true, action: saveToPhotos)
+
+            if settings.snapDestination == .folder {
+                ControlButton(systemName: "photo", help: "Save to Photos", action: saveToPhotos)
+                PillButton(title: "Save to Folder…", systemName: "folder", prominent: true, compact: true, action: saveToFolder)
+            } else {
+                ControlButton(systemName: "folder", help: "Save to Folder…", action: saveToFolder)
+                PillButton(title: "Save to Photos", systemName: "photo", prominent: true, compact: true, action: saveToPhotos)
+            }
         }
     }
 
@@ -104,6 +110,8 @@ struct SnapEditorView: View {
                 }
                 .buttonStyle(.plain)
                 .help(color.title)
+                .accessibilityLabel(color.title)
+                .accessibilityAddTraits(selectedColor == color ? .isSelected : [])
             }
 
             Divider()
@@ -114,9 +122,14 @@ struct SnapEditorView: View {
             ControlButton(systemName: "arrow.uturn.backward", help: "Undo Marker Stroke", size: 28, iconSize: 11) {
                 undo()
             }
+            .disabled(strokes.isEmpty)
+            .opacity(strokes.isEmpty ? 0.4 : 1)
+
             ControlButton(systemName: "trash", help: "Clear Marker", size: 28, iconSize: 11) {
                 clear()
             }
+            .disabled(strokes.isEmpty)
+            .opacity(strokes.isEmpty ? 0.4 : 1)
 
             Spacer(minLength: 2)
 
@@ -205,40 +218,60 @@ struct SnapEditorView: View {
 
     // MARK: - Saving
 
-    private func renderedCard() -> CGImage? {
-        guard let image = SnapRenderer.renderCard(photo: draft.image, strokes: allStrokes, date: draft.createdAt) else {
-            setStatus("Couldn't render the Snap", isError: true)
-            return nil
-        }
-        return image
-    }
-
     private func setStatus(_ text: String?, isError: Bool = false) {
         statusText = text
         statusIsError = isError
     }
 
     private func copyToPasteboard() {
-        guard let image = renderedCard() else { return }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        let nsImage = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
-        let objects: [NSPasteboardWriting] = [nsImage]
-        let copied = pasteboard.writeObjects(objects)
-        setStatus(copied ? "Copied" : "Couldn't copy", isError: !copied)
-        model.showToast(copied ? "Snap copied to the clipboard" : "Could not copy the Snap")
+        let photo = draft.image
+        let strokes = allStrokes
+        let date = draft.createdAt
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            let rendered = SnapRenderer.renderCard(photo: photo, strokes: strokes, date: date)
+            DispatchQueue.main.async {
+                guard let rendered else {
+                    setStatus("Couldn't render the Snap", isError: true)
+                    return
+                }
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                let nsImage = NSImage(cgImage: rendered, size: NSSize(width: rendered.width, height: rendered.height))
+                let objects: [NSPasteboardWriting] = [nsImage]
+                let copied = pasteboard.writeObjects(objects)
+                setStatus(copied ? "Copied" : "Couldn't copy", isError: !copied)
+                model.showToast(copied ? "Snap copied to the clipboard" : "Could not copy the Snap")
+            }
+        }
     }
 
     private func saveToPhotos() {
         guard !isSaving else { return }
-        guard let image = renderedCard(), let data = SnapRenderer.pngData(from: image) else {
-            setStatus("Couldn't render the Snap", isError: true)
-            return
-        }
-
         isSaving = true
         setStatus("Saving…", isError: false)
 
+        let photo = draft.image
+        let strokes = allStrokes
+        let date = draft.createdAt
+
+        // Card composition and PNG encoding are image work, not UI work. Keep the
+        // editor responsive even for Snaps with lots of marker strokes.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let data = SnapRenderer.renderCard(photo: photo, strokes: strokes, date: date)
+                .flatMap { SnapRenderer.pngData(from: $0) }
+            DispatchQueue.main.async {
+                guard model.snapDraft?.id == draft.id else { return }
+                guard let data else {
+                    finishSaving("Couldn't render the Snap", isError: true)
+                    return
+                }
+                saveToPhotos(data: data)
+            }
+        }
+    }
+
+    private func saveToPhotos(data: Data) {
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { authorization in
             guard authorization == .authorized || authorization == .limited else {
                 DispatchQueue.main.async {
@@ -256,6 +289,8 @@ struct SnapEditorView: View {
                     self.finishSaving(success ? "Saved to Photos" : "Couldn't save", isError: !success)
                     if success {
                         self.model.showToast("Snap saved to Photos")
+                    } else {
+                        self.model.showToast("Could not save the Snap to Photos.")
                     }
                 }
             })
@@ -269,15 +304,31 @@ struct SnapEditorView: View {
 
     private func saveToFolder() {
         guard !isSaving else { return }
-        guard let image = renderedCard(), let data = SnapRenderer.pngData(from: image) else {
-            setStatus("Couldn't render the Snap", isError: true)
-            return
-        }
+        isSaving = true
+        let photo = draft.image
+        let strokes = allStrokes
+        let date = draft.createdAt
 
+        DispatchQueue.global(qos: .userInitiated).async {
+            let data = SnapRenderer.renderCard(photo: photo, strokes: strokes, date: date)
+                .flatMap { SnapRenderer.pngData(from: $0) }
+            DispatchQueue.main.async {
+                guard model.snapDraft?.id == draft.id else { return }
+                guard let data else {
+                    finishSaving("Couldn't render the Snap", isError: true)
+                    return
+                }
+                isSaving = false
+                presentFolderSavePanel(data: data, date: date)
+            }
+        }
+    }
+
+    private func presentFolderSavePanel(data: Data, date: Date) {
         let panel = NSSavePanel()
         panel.title = "Save Snap"
         panel.prompt = "Save"
-        panel.nameFieldStringValue = SnapRenderer.suggestedFilename(for: draft.createdAt)
+        panel.nameFieldStringValue = SnapRenderer.suggestedFilename(for: date)
         panel.allowedContentTypes = [.png]
         panel.canCreateDirectories = true
         if let folder = settings.lastSnapFolder {

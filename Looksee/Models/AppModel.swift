@@ -12,6 +12,8 @@ final class AppModel: ObservableObject {
     @Published var toast: String?
 
     private var toastWorkItem: DispatchWorkItem?
+    private var activeSnapRequestID: Int?
+    private var nextSnapRequestID = 0
 
     init(settings: AppSettings, camera: CameraController, mic: MicrophoneMonitor) {
         self.settings = settings
@@ -22,14 +24,19 @@ final class AppModel: ObservableObject {
     // MARK: - Snaps
 
     func takeSnap() {
-        guard snapDraft == nil else { return }
+        guard snapDraft == nil, activeSnapRequestID == nil else { return }
         guard camera.isRunning else {
             showToast("The camera is not ready yet.")
             return
         }
 
+        nextSnapRequestID &+= 1
+        let requestID = nextSnapRequestID
+        activeSnapRequestID = requestID
+
         camera.captureSnapshot { [weak self] image in
-            guard let self else { return }
+            guard let self, self.activeSnapRequestID == requestID else { return }
+            self.activeSnapRequestID = nil
             guard let image else {
                 self.showToast("Could not take a snap. Try again.")
                 return
@@ -39,6 +46,7 @@ final class AppModel: ObservableObject {
     }
 
     func discardSnap() {
+        activeSnapRequestID = nil
         snapDraft = nil
     }
 
@@ -58,6 +66,7 @@ final class AppModel: ObservableObject {
     }
 
     func resetTransientState() {
+        activeSnapRequestID = nil
         toastWorkItem?.cancel()
         toast = nil
         snapDraft = nil

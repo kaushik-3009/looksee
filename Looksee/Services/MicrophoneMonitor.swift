@@ -19,7 +19,7 @@ final class MicrophoneMonitor: NSObject, ObservableObject {
 
     private let session = AVCaptureSession()
     private let audioOutput = AVCaptureAudioDataOutput()
-    private let sessionQueue = DispatchQueue(label: "com.example.looksee.mic.session")
+    private let sessionQueue = DispatchQueue(label: "com.kaushik.looksee.mic.session")
     private var currentInput: AVCaptureDeviceInput?
     private var configured = false
     private var wantsRunning = false
@@ -28,6 +28,7 @@ final class MicrophoneMonitor: NSObject, ObservableObject {
     private var observers: [NSObjectProtocol] = []
     private var smoothedLevel: Float = 0
     private var lastPublishTime: CFAbsoluteTime = 0
+    private var scratchSamples: [Int16] = []
 
     override init() {
         super.init()
@@ -51,7 +52,7 @@ final class MicrophoneMonitor: NSObject, ObservableObject {
 
     private static func discoverAudioDevices() -> [AVCaptureDevice] {
         let discovery = AVCaptureDevice.DiscoverySession(
-            deviceTypes: [.builtInMicrophone, .externalUnknown],
+            deviceTypes: [.microphone, .external],
             mediaType: .audio,
             position: .unspecified
         )
@@ -251,20 +252,15 @@ extension MicrophoneMonitor: AVCaptureAudioDataOutputSampleBufferDelegate {
         let length = CMBlockBufferGetDataLength(blockBuffer)
         let sampleCount = length / MemoryLayout<Int16>.size
         guard sampleCount > 0 else { return }
+        guard let sumOfSquares = Self.sumOfSquares(
+            in: blockBuffer,
+            length: length,
+            sampleCount: sampleCount,
+            scratch: &scratchSamples
+        ) else { return }
 
-        var samples = [Int16](repeating: 0, count: sampleCount)
-        let status = samples.withUnsafeMutableBytes { raw -> OSStatus in
-            guard let base = raw.baseAddress else { return -1 }
-            return CMBlockBufferCopyDataBytes(blockBuffer, atOffset: 0, dataLength: length, destination: base)
-        }
-        guard status == 0 else { return }
-
-        var sumOfSquares = 0.0
-        for sample in samples {
-            let value = Double(sample) / Double(Int16.max)
-            sumOfSquares += value * value
-        }
-        let rms = sqrt(sumOfSquares / Double(sampleCount))
+        let meanSquare = Double(sumOfSquares) / Double(sampleCount) / (32_768.0 * 32_768.0)
+        let rms = sqrt(meanSquare)
         let decibels = 20.0 * log10(max(rms, 0.000_001))
         // Map -55 dB...0 dB to 0...1. This covers quiet speech through loud input.
         let normalized = Float(min(max((decibels + 55.0) / 55.0, 0.0), 1.0))
@@ -277,5 +273,59 @@ extension MicrophoneMonitor: AVCaptureAudioDataOutputSampleBufferDelegate {
         DispatchQueue.main.async { [weak self] in
             self?.level = smoothed
         }
+    }
+
+    /// Uses the audio block directly when it is contiguous and aligned; otherwise
+    /// copies into a reusable scratch buffer. No allocation happens per audio buffer.
+    private static func sumOfSquares(
+        in blockBuffer: CMBlockBuffer,
+        length: Int,
+        sampleCount: Int,
+        scratch: inout [Int16]
+    ) -> Int64? {
+        var lengthAtOffset = 0
+        var totalLength = 0
+        var dataPointer: UnsafeMutablePointer<CChar>?
+        let status = CMBlockBufferGetDataPointer(
+            blockBuffer,
+            atOffset: 0,
+            lengthAtOffsetOut: &lengthAtOffset,
+            totalLengthOut: &totalLength,
+            dataPointerOut: &dataPointer
+        )
+
+        if status == kCMBlockBufferNoErr,
+           lengthAtOffset == length,
+           let dataPointer {
+            let rawPointer = UnsafeMutableRawPointer(dataPointer)
+            if Int(bitPattern: rawPointer) % MemoryLayout<Int16>.alignment == 0 {
+                let samples = UnsafeBufferPointer(
+                    start: rawPointer.assumingMemoryBound(to: Int16.self),
+                    count: sampleCount
+                )
+                var sum: Int64 = 0
+                for sample in samples {
+                    let value = Int64(sample)
+                    sum += value * value
+                }
+                return sum
+            }
+        }
+
+        if scratch.count < sampleCount {
+            scratch = [Int16](repeating: 0, count: sampleCount)
+        }
+        let copyStatus = scratch.withUnsafeMutableBytes { raw -> OSStatus in
+            guard let base = raw.baseAddress else { return -1 }
+            return CMBlockBufferCopyDataBytes(blockBuffer, atOffset: 0, dataLength: length, destination: base)
+        }
+        guard copyStatus == kCMBlockBufferNoErr else { return nil }
+
+        var sum: Int64 = 0
+        for index in 0..<sampleCount {
+            let value = Int64(scratch[index])
+            sum += value * value
+        }
+        return sum
     }
 }

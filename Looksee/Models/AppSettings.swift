@@ -4,23 +4,23 @@ import Combine
 /// All user preferences, persisted in UserDefaults as soon as they change.
 final class AppSettings: ObservableObject {
     private enum Key {
-        static let cameraID = "hmc.cameraID"
-        static let microphoneID = "hmc.microphoneID"
-        static let mirrorVideo = "hmc.mirrorVideo"
-        static let rotation = "hmc.rotation"
-        static let windowMode = "hmc.windowMode"
-        static let windowMask = "hmc.windowMask"
-        static let lockAspectRatio = "hmc.lockAspectRatio"
-        static let keepInFront = "hmc.keepInFront"
-        static let closeWhenUnfocused = "hmc.closeWhenUnfocused"
-        static let windowAnchor = "hmc.windowAnchor"
-        static let selectedDisplayID = "hmc.selectedDisplayID"
-        static let menuBarIcon = "hmc.menuBarIcon"
-        static let notchTriggerEnabled = "hmc.notchTriggerEnabled"
-        static let micCheckEnabled = "hmc.micCheckEnabled"
-        static let reactionsEnabled = "hmc.reactionsEnabled"
-        static let snapDestination = "hmc.snapDestination"
-        static let lastSnapFolder = "hmc.lastSnapFolder"
+        static let cameraID = "looksee.cameraID"
+        static let microphoneID = "looksee.microphoneID"
+        static let mirrorVideo = "looksee.mirrorVideo"
+        static let rotation = "looksee.rotation"
+        static let windowMode = "looksee.windowMode"
+        static let windowMask = "looksee.windowMask"
+        static let lockAspectRatio = "looksee.lockAspectRatio"
+        static let keepInFront = "looksee.keepInFront"
+        static let closeWhenUnfocused = "looksee.closeWhenUnfocused"
+        static let windowAnchor = "looksee.windowAnchor"
+        static let selectedDisplayID = "looksee.selectedDisplayID"
+        static let menuBarIcon = "looksee.menuBarIcon"
+        static let notchTriggerEnabled = "looksee.notchTriggerEnabled"
+        static let micCheckEnabled = "looksee.micCheckEnabled"
+        static let reactionsEnabled = "looksee.reactionsEnabled"
+        static let snapDestination = "looksee.snapDestination"
+        static let lastSnapFolder = "looksee.lastSnapFolder"
     }
 
     private static let defaultValues: [String: Any] = [
@@ -123,8 +123,39 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    init(defaults: UserDefaults = .standard) {
+    private static let allKeys: [String] = [
+        Key.cameraID, Key.microphoneID, Key.mirrorVideo, Key.rotation,
+        Key.windowMode, Key.windowMask, Key.lockAspectRatio, Key.keepInFront,
+        Key.closeWhenUnfocused, Key.windowAnchor, Key.selectedDisplayID,
+        Key.menuBarIcon, Key.notchTriggerEnabled, Key.micCheckEnabled,
+        Key.reactionsEnabled, Key.snapDestination, Key.lastSnapFolder
+    ]
+
+    /// Carries preferences forward from early builds that used the old `hmc.*` prefix.
+    private static func migrateLegacyDefaults(_ defaults: UserDefaults, domainName: String?) {
+        let persistent = domainName.flatMap { defaults.persistentDomain(forName: $0) } ?? [:]
+        for key in allKeys where persistent[key] == nil {
+            let legacyKey = key.replacingOccurrences(of: "looksee.", with: "hmc.")
+            if let legacy = persists(legacyKey, in: defaults, domainName: domainName) {
+                defaults.set(legacy, forKey: key)
+            }
+        }
+    }
+
+    private static func persists(_ key: String, in defaults: UserDefaults, domainName: String?) -> Any? {
+        if let domainName, let value = defaults.persistentDomain(forName: domainName)?[key] {
+            return value
+        }
+        // Fall back to the standard app domain when no explicit suite is supplied.
+        if domainName == nil, let value = defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[key] {
+            return value
+        }
+        return nil
+    }
+
+    init(defaults: UserDefaults = .standard, domainName: String? = Bundle.main.bundleIdentifier) {
         self.defaults = defaults
+        Self.migrateLegacyDefaults(defaults, domainName: domainName)
         defaults.register(defaults: Self.defaultValues)
 
         selectedCameraID = defaults.string(forKey: Key.cameraID)

@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT_NAME = "Looksee"
-BUNDLE_ID = "com.example.looksee"
+BUNDLE_ID = "com.kaushik.looksee"
 DEPLOYMENT_TARGET = "14.0"
 SWIFT_VERSION = "5.0"
 PROJECT_DIR = ROOT / f"{PROJECT_NAME}.xcodeproj"

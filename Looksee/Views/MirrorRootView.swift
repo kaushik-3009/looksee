@@ -22,7 +22,6 @@ struct MirrorRootView: View {
 
     @ObservedObject private var settings: AppSettings
     @ObservedObject private var camera: CameraController
-    @ObservedObject private var mic: MicrophoneMonitor
 
     @State private var isHovering = false
     @State private var isDragging = false
@@ -32,28 +31,39 @@ struct MirrorRootView: View {
         self.actions = actions
         _settings = ObservedObject(wrappedValue: model.settings)
         _camera = ObservedObject(wrappedValue: model.camera)
-        _mic = ObservedObject(wrappedValue: model.mic)
     }
 
     var body: some View {
-        ZStack {
-            if let draft = model.snapDraft {
-                SnapEditorView(model: model, settings: settings, draft: draft)
-                    .id(draft.id)
-            } else {
-                cameraStage
+        withWindowDrag(
+            ZStack {
+                if let draft = model.snapDraft {
+                    SnapEditorView(model: model, settings: settings, draft: draft)
+                        .id(draft.id)
+                } else {
+                    cameraStage
+                }
+                if let toast = model.toast {
+                    toastView(toast)
+                }
             }
-            if let toast = model.toast {
-                toastView(toast)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.clear)
+            .environment(\.colorScheme, .dark)
+            .onHover { hovering in
+                isHovering = hovering
             }
+        )
+    }
+
+    /// Only attach the window-drag gesture while showing the camera so drawing in the
+    /// Snap editor always receives its own drag events.
+    @ViewBuilder
+    private func withWindowDrag<Content: View>(_ content: Content) -> some View {
+        if model.snapDraft == nil {
+            content.gesture(windowDragGesture)
+        } else {
+            content
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.clear)
-        .environment(\.colorScheme, .dark)
-        .onHover { hovering in
-            isHovering = hovering
-        }
-        .gesture(windowDragGesture, including: model.snapDraft == nil ? .all : .none)
     }
 
     // MARK: - Camera stage
@@ -77,14 +87,17 @@ struct MirrorRootView: View {
                 CameraPreviewView(controller: camera)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 cameraStateOverlay
+                    .padding(.top, 46)
+                    .padding(.bottom, 54)
+                    .padding(.horizontal, isCircle ? 60 : 14)
 
                 VStack(spacing: 0) {
                     topBar
                     Spacer(minLength: 0)
                     bottomBar
                 }
-                .padding(.horizontal, isCircle ? 34 : 12)
-                .padding(.top, (hasArrow ? 10 : 0) + (isCircle ? 36 : 10))
+                .padding(.horizontal, isCircle ? 62 : 12)
+                .padding(.top, (hasArrow ? 10 : 0) + (isCircle ? 64 : 10))
                 .padding(.bottom, isCircle ? 48 : 12)
                 .opacity(controlsVisible ? 1 : 0)
                 .allowsHitTesting(controlsVisible)
@@ -134,19 +147,13 @@ struct MirrorRootView: View {
             }
 
             if settings.micCheckEnabled {
-                MicLevelView(level: mic.level, isBlocked: micIsBlocked)
+                MicStatusView(mic: model.mic)
             }
 
             Spacer(minLength: 6)
 
             ControlButton(systemName: "xmark", help: "Close Mirror", action: actions.closePanel)
         }
-    }
-
-    private var micIsBlocked: Bool {
-        mic.authorizationStatus == .denied
-            || mic.authorizationStatus == .restricted
-            || mic.errorMessage != nil
     }
 
     // MARK: - Bottom controls
@@ -203,6 +210,7 @@ struct MirrorRootView: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Reactions")
+        .accessibilityLabel("Reactions")
     }
 
     private var cameraMenu: some View {
@@ -227,6 +235,7 @@ struct MirrorRootView: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Switch Camera")
+        .accessibilityLabel("Switch Camera")
     }
 
     private var snapButton: some View {
@@ -248,6 +257,7 @@ struct MirrorRootView: View {
         .buttonStyle(.plain)
         .disabled(!camera.isRunning)
         .help("Take a Snap (Space)")
+        .accessibilityLabel("Take a Snap")
     }
 
     // MARK: - Camera states
@@ -365,25 +375,25 @@ private struct CameraMessageView: View {
     var secondaryAction: (() -> Void)? = nil
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 7) {
             Image(systemName: icon)
-                .font(.system(size: 21, weight: .semibold))
+                .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(Color.white.opacity(0.96))
-                .frame(width: 48, height: 48)
+                .frame(width: 38, height: 38)
                 .background(Circle().fill(Color.white.opacity(0.11)))
                 .overlay(Circle().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
                 .accessibilityHidden(true)
 
             Text(title)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
             Text(message)
-                .font(.system(size: 12.5))
+                .font(.system(size: 12))
                 .foregroundStyle(Color.white.opacity(0.72))
                 .multilineTextAlignment(.center)
-                .lineSpacing(2)
+                .lineSpacing(1.5)
                 .frame(maxWidth: 270)
 
             if primaryTitle != nil || secondaryTitle != nil {
@@ -395,13 +405,13 @@ private struct CameraMessageView: View {
                         PillButton(title: secondaryTitle, compact: true, action: secondaryAction)
                     }
                 }
-                .padding(.top, 4)
+                .padding(.top, 2)
             }
         }
-        .padding(22)
-        .frame(maxWidth: 340)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
-        .padding(20)
+        .padding(14)
+        .frame(maxWidth: 310)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+        .padding(10)
     }
 }

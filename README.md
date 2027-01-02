@@ -18,6 +18,8 @@ Looksee is a native macOS camera companion built with SwiftUI and AppKit. It liv
 - **A window that fits your setup:** choose rounded, square, or circular masks, display, placement, and floating behavior.
 - **Optional macOS Reactions:** trigger built-in video reactions from the toolbar (macOS 14+).
 - **Notch Trigger:** open the mirror from the empty menu bar area behind a MacBook notch.
+- **Menu bar icons:** pick from 18 camera, camcorder, portrait, and eye symbols.
+- **Lightweight by design:** the live feed goes straight to the preview layer, Snaps are captured on demand, and mic levels redraw only the small meter.
 
 ## Requirements
 
@@ -35,6 +37,19 @@ open build/Build/Products/Release/Looksee.app
 ```
 
 The local build uses ad-hoc signing and does not require a developer account. The app has no Dock icon; find its camera icon in the menu bar. macOS asks for camera permission on first use. Microphone and Photos permissions are requested only when you enable the mic check or save to Photos.
+
+Run the smoke checks and, if you want to inspect the interface offscreen, save UI snapshots:
+
+```bash
+./scripts/test.sh
+./scripts/test.sh --snapshots build/screenshots
+```
+
+Package a Release build as a compressed DMG at `build/Looksee-1.0.0.dmg`:
+
+```bash
+./scripts/package.sh
+```
 
 ## First use
 
@@ -62,6 +77,8 @@ python3 scripts/generate_xcodeproj.py
 
 Then build with `./scripts/build.sh`. For a Debug build, use `./scripts/build.sh Debug`. The build output is written to `build/` (ignored by Git).
 
+The smoke checks in `Tests/main.swift` compile the app sources directly and cover settings migration and persistence, menu bar icon symbols, window anchor placement, Snap card rendering, snapshot orientation, mirroring, and bounded photo decoding, the panel shell, Notch Trigger geometry, and optional offscreen screenshots of every Settings tab, the mirror surface, and the Snap editor in light and dark appearances. They are not a replacement for exercising camera, microphone, Photos, and permissions on a Mac with hardware.
+
 The app requires the macOS SDK and camera hardware for full validation. On Linux, Xcode builds, permission prompts, camera behavior, and visual review are unavailable; portable project metadata checks are not a substitute for a macOS build.
 
 ## Project map
@@ -69,8 +86,10 @@ The app requires the macOS SDK and camera hardware for full validation. On Linux
 ```text
 Looksee/       App entry point, camera and mic services, models, and SwiftUI views
 Looksee.xcodeproj/  Xcode project and shared Looksee scheme
-scripts/       Build wrapper and project generator
+Tests/         Menu-bar smoke checks and offscreen UI snapshot harness
+scripts/       Build, test, packaging, and project generator scripts
 docs/          App icon source artwork
+promo/         Launch video and its notes
 ```
 
 ## Contributing

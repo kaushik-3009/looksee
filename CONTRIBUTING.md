@@ -5,6 +5,7 @@ Thanks for helping improve Looksee. Keep changes focused and preserve the app’
 ## Before opening a pull request
 
 - Build with Xcode 16 or later on macOS 14 or later: `./scripts/build.sh`.
+- Run the smoke checks: `./scripts/test.sh` (add `--snapshots build/screenshots` to review UI changes offscreen).
 - Exercise affected behavior on a Mac, especially camera, microphone, Photos, permissions, and window placement changes.
 - If Swift files were added, renamed, or removed, run `python3 scripts/generate_xcodeproj.py` and include its project updates.
 - Check `git diff --check` and describe what changed and how you verified it.

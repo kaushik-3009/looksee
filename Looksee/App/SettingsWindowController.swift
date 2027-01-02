@@ -2,7 +2,10 @@ import AppKit
 import SwiftUI
 
 /// Hosts the SwiftUI settings view in a standard macOS window.
-final class SettingsWindowController: NSWindowController {
+final class SettingsWindowController: NSWindowController, NSWindowDelegate {
+    /// Called after the window closes so the owner can release the controller and its view tree.
+    var onClose: (() -> Void)?
+
     init(settings: AppSettings, camera: CameraController, mic: MicrophoneMonitor, actions: SettingsActions) {
         let root = SettingsView(settings: settings, camera: camera, mic: mic, actions: actions)
         let hosting = NSHostingController(rootView: root)
@@ -22,6 +25,7 @@ final class SettingsWindowController: NSWindowController {
         window.setFrameAutosaveName("LookseeSettingsWindow")
 
         super.init(window: window)
+        window.delegate = self
     }
 
     required init?(coder: NSCoder) {
@@ -32,5 +36,9 @@ final class SettingsWindowController: NSWindowController {
         guard let window else { return }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        onClose?()
     }
 }

@@ -16,12 +16,19 @@ enum SnapRenderer {
 
     // MARK: - Text helpers
 
+    private static let monthDayFormatter = makeFormatter("MMM d")
+    private static let longDateFormatter = makeFormatter("MMM d, yyyy")
+    private static let filenameFormatter = makeFormatter("yyyy-MM-dd 'at' HH.mm.ss")
+    private static let dateFont = NSFont(name: "Noteworthy-Bold", size: 112)
+        ?? NSFont.systemFont(ofSize: 112, weight: .bold)
+    private static let footerFont = NSFont.monospacedSystemFont(ofSize: 23, weight: .medium)
+
     static func monthDay(from date: Date) -> String {
-        formatter("MMM d").string(from: date)
+        monthDayFormatter.string(from: date)
     }
 
     static func longDate(from date: Date) -> String {
-        formatter("MMM d, yyyy").string(from: date)
+        longDateFormatter.string(from: date)
     }
 
     static func footerText(for date: Date) -> String {
@@ -29,10 +36,10 @@ enum SnapRenderer {
     }
 
     static func suggestedFilename(for date: Date) -> String {
-        "Mirror Snapshot \(formatter("yyyy-MM-dd 'at' HH.mm.ss").string(from: date)).png"
+        "Mirror Snapshot \(filenameFormatter.string(from: date)).png"
     }
 
-    private static func formatter(_ format: String) -> DateFormatter {
+    private static func makeFormatter(_ format: String) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = format
@@ -93,11 +100,9 @@ enum SnapRenderer {
         }
 
         // Captions.
-        let dateFont = NSFont(name: "Noteworthy-Bold", size: 112) ?? NSFont.systemFont(ofSize: 112, weight: .bold)
-        let footerFont = NSFont.monospacedSystemFont(ofSize: 23, weight: .medium)
         drawCenteredText(
             monthDay(from: date),
-            font: dateFont,
+            font: Self.dateFont,
             color: MarkerColor.ink.nsColor,
             topY: dateTop,
             tracking: 0,
@@ -105,7 +110,7 @@ enum SnapRenderer {
         )
         drawCenteredText(
             footerText(for: date),
-            font: footerFont,
+            font: Self.footerFont,
             color: NSColor(srgbRed: 0.56, green: 0.54, blue: 0.50, alpha: 1),
             topY: footerTop,
             tracking: 1.2,
@@ -123,7 +128,8 @@ enum SnapRenderer {
     // MARK: - Drawing helpers
 
     private static func draw(_ stroke: MarkerStroke, in context: CGContext) {
-        guard let first = stroke.points.first else { return }
+        let points = stroke.points.map(quartzPoint)
+        guard let first = points.first else { return }
         let lineWidth = max(1, stroke.width * canvasWidth)
         let color = stroke.color.nsColor.cgColor
 
@@ -134,15 +140,31 @@ enum SnapRenderer {
         context.setLineCap(.round)
         context.setLineJoin(.round)
 
-        if stroke.points.count == 1 {
-            let point = quartzPoint(first)
+        if points.count == 1 {
             let radius = lineWidth / 2
-            context.fillEllipse(in: CGRect(x: point.x - radius, y: point.y - radius, width: lineWidth, height: lineWidth))
+            context.fillEllipse(in: CGRect(x: first.x - radius, y: first.y - radius, width: lineWidth, height: lineWidth))
         } else {
             context.beginPath()
-            context.move(to: quartzPoint(first))
-            for point in stroke.points.dropFirst() {
-                context.addLine(to: quartzPoint(point))
+            context.move(to: first)
+
+            if points.count == 2 {
+                context.addLine(to: points[1])
+            } else {
+                // Match the editor's midpoint quadratic smoothing so the exported
+                // PNG looks like what the user drew.
+                for index in 1..<points.count {
+                    let previous = points[index - 1]
+                    let current = points[index]
+                    let midpoint = CGPoint(x: (previous.x + current.x) / 2, y: (previous.y + current.y) / 2)
+                    if index == 1 {
+                        context.addLine(to: midpoint)
+                    } else {
+                        context.addQuadCurve(to: midpoint, control: previous)
+                    }
+                }
+                if let last = points.last {
+                    context.addLine(to: last)
+                }
             }
             context.strokePath()
         }

@@ -128,6 +128,16 @@ enum MenuBarIcon: String, CaseIterable, Identifiable, Codable {
     case viewfinder
     case photo
     case eye
+    case cameraCircle
+    case cameraCircleFill
+    case cameraViewfinder
+    case shutter
+    case aperture
+    case portrait
+    case portraitCircle
+    case eyeFill
+    case camcorderCircle
+    case photoCircle
 
     var id: String { rawValue }
 
@@ -141,6 +151,16 @@ enum MenuBarIcon: String, CaseIterable, Identifiable, Codable {
         case .viewfinder: return "Viewfinder"
         case .photo: return "Photo"
         case .eye: return "Eye"
+        case .cameraCircle: return "Camera Badge"
+        case .cameraCircleFill: return "Solid Camera Badge"
+        case .cameraViewfinder: return "Camera Frame"
+        case .shutter: return "Shutter"
+        case .aperture: return "Aperture"
+        case .portrait: return "Portrait"
+        case .portraitCircle: return "Portrait Circle"
+        case .eyeFill: return "Solid Eye"
+        case .camcorderCircle: return "Camcorder Badge"
+        case .photoCircle: return "Photo Badge"
         }
     }
 
@@ -154,6 +174,16 @@ enum MenuBarIcon: String, CaseIterable, Identifiable, Codable {
         case .viewfinder: return "viewfinder"
         case .photo: return "photo.on.rectangle"
         case .eye: return "eye"
+        case .cameraCircle: return "camera.circle"
+        case .cameraCircleFill: return "camera.circle.fill"
+        case .cameraViewfinder: return "camera.viewfinder"
+        case .shutter: return "camera.shutter.button"
+        case .aperture: return "camera.aperture"
+        case .portrait: return "person.crop.square"
+        case .portraitCircle: return "person.crop.circle"
+        case .eyeFill: return "eye.fill"
+        case .camcorderCircle: return "video.circle.fill"
+        case .photoCircle: return "photo.circle"
         }
     }
 }

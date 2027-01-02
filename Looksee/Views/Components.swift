@@ -73,6 +73,7 @@ struct PillButton: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .accessibilityLabel(title)
     }
 }
 
@@ -177,5 +178,18 @@ struct MicLevelView: View {
         .background(Capsule().fill(Color.black.opacity(0.45)))
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
         .help(isBlocked ? "Microphone access is off. Use the mic button to retry." : "Microphone input level")
+    }
+}
+
+/// Observes the microphone itself so its 30 Hz meter updates only redraw this
+/// small pill instead of invalidating the entire mirror view hierarchy.
+struct MicStatusView: View {
+    @ObservedObject var mic: MicrophoneMonitor
+
+    var body: some View {
+        let blocked = mic.authorizationStatus == .denied
+            || mic.authorizationStatus == .restricted
+            || mic.errorMessage != nil
+        MicLevelView(level: mic.level, isBlocked: blocked)
     }
 }

@@ -2,9 +2,10 @@ import AVFoundation
 import AppKit
 import CoreImage
 import Combine
+import ImageIO
 
 /// Owns the capture session, lists cameras, starts and stops the feed,
-/// applies mirror/rotation settings, and turns the newest frame into a Snapshot.
+/// applies mirror/rotation settings, and captures a still photo for Snaps.
 final class CameraController: NSObject, ObservableObject {
     @Published private(set) var devices: [CameraOption] = []
     @Published private(set) var activeDeviceID: String?
@@ -17,10 +18,10 @@ final class CameraController: NSObject, ObservableObject {
 
     let session = AVCaptureSession()
 
-    private let sessionQueue = DispatchQueue(label: "com.example.looksee.camera.session")
-    private let videoOutput = AVCaptureVideoDataOutput()
-    private let bufferLock = NSLock()
-    private var latestBuffer: CVPixelBuffer?
+    private let sessionQueue = DispatchQueue(label: "com.kaushik.looksee.camera.session")
+    private let photoOutput = AVCapturePhotoOutput()
+    private let photoLock = NSLock()
+    private var photoProcessors: [Int64: PhotoCaptureProcessor] = [:]
     private weak var previewLayer: AVCaptureVideoPreviewLayer?
     private var currentInput: AVCaptureDeviceInput?
     private var configured = false
@@ -55,7 +56,7 @@ final class CameraController: NSObject, ObservableObject {
 
     private static func discoverVideoDevices() -> [AVCaptureDevice] {
         let discovery = AVCaptureDevice.DiscoverySession(
-            deviceTypes: [.builtInWideAngleCamera, .externalUnknown],
+            deviceTypes: [.builtInWideAngleCamera, .external],
             mediaType: .video,
             position: .unspecified
         )
@@ -138,10 +139,6 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     private func stopSession() {
-        bufferLock.lock()
-        latestBuffer = nil
-        bufferLock.unlock()
-
         sessionQueue.async { [weak self] in
             guard let self else { return }
             if self.session.isRunning {
@@ -187,15 +184,15 @@ final class CameraController: NSObject, ObservableObject {
             }
 
             if !self.configured {
-                self.videoOutput.alwaysDiscardsLateVideoFrames = true
-                self.videoOutput.videoSettings = [
-                    kCVPixelBufferPixelFormatTypeKey as String: Int(kCVPixelFormatType_32BGRA)
-                ]
-                self.videoOutput.setSampleBufferDelegate(self, queue: self.sessionQueue)
-                if self.session.canAddOutput(self.videoOutput) {
-                    self.session.addOutput(self.videoOutput)
+                // Stills are captured on demand with AVCapturePhotoOutput. Earlier builds
+                // kept a continuous video data output alive just to hold the latest frame,
+                // which converted every frame to BGRA and retained a full-size buffer even
+                // when the user never took a Snap. The preview layer already renders the
+                // live feed directly, so the photo output is all Snaps need.
+                if self.session.canAddOutput(self.photoOutput) {
+                    self.session.addOutput(self.photoOutput)
                 } else {
-                    failure = "Could not open the video stream."
+                    failure = "Could not prepare the camera for Snapshots."
                 }
                 self.configured = true
             }
@@ -284,30 +281,83 @@ final class CameraController: NSObject, ObservableObject {
 
     // MARK: - Snapshots
 
-    /// Delivers a still image on the main thread, built from the newest video frame.
+    /// Delivers a still image on the main thread, captured on demand as a photo.
+    /// Nothing is streamed or retained between Snaps.
     func captureSnapshot(completion: @escaping (CGImage?) -> Void) {
-        bufferLock.lock()
-        let buffer = latestBuffer
-        bufferLock.unlock()
-
-        guard let buffer else {
-            completion(nil)
-            return
-        }
-
         let mirror = mirrorVideo
         let rotation = rotation
 
-        DispatchQueue.global(qos: .userInitiated).async {
-            let image = Self.makeSnapshot(from: buffer, mirror: mirror, rotation: rotation)
-            DispatchQueue.main.async {
-                completion(image)
+        sessionQueue.async { [weak self] in
+            guard let self else {
+                DispatchQueue.main.async { completion(nil) }
+                return
             }
+            guard self.session.isRunning,
+                  self.currentInput != nil,
+                  self.photoOutput.connection(with: .video) != nil else {
+                DispatchQueue.main.async { completion(nil) }
+                return
+            }
+
+            let settings = AVCapturePhotoSettings()
+            // Snaps are quick mirror captures, not gallery photography. Speed keeps
+            // capture latency and photo-processing memory low.
+            settings.photoQualityPrioritization = .speed
+            let id = settings.uniqueID
+            let processor = PhotoCaptureProcessor(mirror: mirror, rotation: rotation) { [weak self] image in
+                if let self {
+                    self.removePhotoProcessor(id: id)
+                }
+                DispatchQueue.main.async { completion(image) }
+            }
+            self.storePhotoProcessor(processor, id: id)
+            self.photoOutput.capturePhoto(with: settings, delegate: processor)
         }
     }
 
+    private func storePhotoProcessor(_ processor: PhotoCaptureProcessor, id: Int64) {
+        photoLock.lock()
+        photoProcessors[id] = processor
+        photoLock.unlock()
+    }
+
+    private func removePhotoProcessor(id: Int64) {
+        photoLock.lock()
+        photoProcessors[id] = nil
+        photoLock.unlock()
+    }
+
     static func makeSnapshot(from pixelBuffer: CVPixelBuffer, mirror: Bool, rotation: Int) -> CGImage? {
-        var image = CIImage(cvPixelBuffer: pixelBuffer)
+        makeSnapshot(from: CIImage(cvPixelBuffer: pixelBuffer), mirror: mirror, rotation: rotation)
+    }
+
+    static func makeSnapshot(from image: CGImage, mirror: Bool, rotation: Int) -> CGImage? {
+        makeSnapshot(from: CIImage(cgImage: image), mirror: mirror, rotation: rotation)
+    }
+
+    /// Decodes a captured photo at a bounded size so a high-resolution camera never
+    /// holds a full 12-megapixel image in memory just to fill a 1000 × 1220 card.
+    static func makeSnapshot(
+        fromPhotoData data: Data,
+        mirror: Bool,
+        rotation: Int,
+        maxPixelSize: Int = 1600
+    ) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        return makeSnapshot(from: thumbnail, mirror: mirror, rotation: rotation)
+    }
+
+    private static func makeSnapshot(from source: CIImage, mirror: Bool, rotation: Int) -> CGImage? {
+        var image = source
 
         switch rotation {
         case 90:
@@ -345,13 +395,44 @@ final class CameraController: NSObject, ObservableObject {
     }
 }
 
-// MARK: - Video frames
+// MARK: - Photo capture delegate
 
-extension CameraController: AVCaptureVideoDataOutputSampleBufferDelegate {
-    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        bufferLock.lock()
-        latestBuffer = pixelBuffer
-        bufferLock.unlock()
+private final class PhotoCaptureProcessor: NSObject, AVCapturePhotoCaptureDelegate {
+    private let mirror: Bool
+    private let rotation: Int
+    private let completion: (CGImage?) -> Void
+    private let lock = NSLock()
+    private var finished = false
+
+    init(mirror: Bool, rotation: Int, completion: @escaping (CGImage?) -> Void) {
+        self.mirror = mirror
+        self.rotation = rotation
+        self.completion = completion
+    }
+
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
+        let image: CGImage?
+        if error == nil, let data = photo.fileDataRepresentation() {
+            image = CameraController.makeSnapshot(fromPhotoData: data, mirror: mirror, rotation: rotation)
+        } else {
+            image = nil
+        }
+        finish(image)
+    }
+
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {
+        // Always unblock the caller, even if photo processing never delivered an image.
+        finish(nil)
+    }
+
+    private func finish(_ image: CGImage?) {
+        lock.lock()
+        if finished {
+            lock.unlock()
+            return
+        }
+        finished = true
+        lock.unlock()
+        completion(image)
     }
 }

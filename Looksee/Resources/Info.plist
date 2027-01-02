@@ -31,7 +31,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Looksee. An original macOS menu bar mirror written in Swift.</string>
+	<string>© 2026 Looksee. All rights reserved.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Looksee uses your camera to show a live mirror preview. Video stays on this Mac.</string>
 	<key>NSMicrophoneUsageDescription</key>

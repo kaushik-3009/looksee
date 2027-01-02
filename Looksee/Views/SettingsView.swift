@@ -57,14 +57,21 @@ struct SettingsView: View {
     @ObservedObject var mic: MicrophoneMonitor
     let actions: SettingsActions
 
-    @State private var selection: SettingsTab = .general
+    @State private var selection: SettingsTab
     @State private var displays: [DisplayOption] = DisplayOption.current()
     @State private var hasNotch: Bool = NSScreen.screenWithNotch != nil
 
-    init(settings: AppSettings, camera: CameraController, mic: MicrophoneMonitor, actions: SettingsActions) {
+    init(
+        settings: AppSettings,
+        camera: CameraController,
+        mic: MicrophoneMonitor,
+        actions: SettingsActions,
+        initialTab: SettingsTab = .general
+    ) {
         _settings = ObservedObject(wrappedValue: settings)
         _camera = ObservedObject(wrappedValue: camera)
         _mic = ObservedObject(wrappedValue: mic)
+        _selection = State(initialValue: initialTab)
         self.actions = actions
     }
 
@@ -159,7 +166,12 @@ struct SettingsView: View {
                 .padding(.bottom, 12)
         }
         .frame(width: 190)
-        .background(Color.primary.opacity(0.035))
+        .background(
+            ZStack {
+                Color(nsColor: .windowBackgroundColor)
+                Color.primary.opacity(0.035)
+            }
+        )
     }
 
     private var appVersion: String {
@@ -380,6 +392,8 @@ struct SettingsView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .help(anchor.title)
+                                .accessibilityLabel(anchor.title)
+                                .accessibilityAddTraits(settings.windowAnchor == anchor ? .isSelected : [])
                             }
                         }
                         Text(settings.windowAnchor.title)
@@ -580,6 +594,8 @@ struct SettingsView: View {
                         }
                         .buttonStyle(.plain)
                         .help(icon.title)
+                        .accessibilityLabel(icon.title)
+                        .accessibilityAddTraits(settings.menuBarIcon == icon ? .isSelected : [])
                     }
                 }
                 .padding(12)
@@ -616,7 +632,7 @@ struct SettingsView: View {
                     AboutFeatureRow(icon: "waveform", text: "Mic check with a live input meter")
                     AboutFeatureRow(icon: "face.smiling", text: "Reaction buttons for macOS Reactions")
                     AboutFeatureRow(icon: "macwindow", text: "Resizable, always-on-top Smart Window with masks")
-                    AboutFeatureRow(icon: "menubar.rectangle", text: "Notch Trigger and eight menu bar icons")
+                    AboutFeatureRow(icon: "menubar.rectangle", text: "Notch Trigger and a menu bar icon picker")
                 }
                 .padding(14)
             }
@@ -759,6 +775,8 @@ private struct WindowModeCard: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(mode.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -832,6 +850,8 @@ private struct MaskCard: View {
         }
         .buttonStyle(.plain)
         .help(mask.detail)
+        .accessibilityLabel(mask.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     @ViewBuilder

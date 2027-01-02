@@ -17,7 +17,9 @@ struct CameraPreviewView: NSViewRepresentable {
 }
 
 final class CameraPreviewContainerView: NSView {
-    let previewLayer = AVCaptureVideoPreviewLayer(session: nil)
+    // The current SDK requires a non-optional session at init time. The controller
+    // attaches the real capture session immediately after creating this view.
+    let previewLayer = AVCaptureVideoPreviewLayer(session: AVCaptureSession())
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)

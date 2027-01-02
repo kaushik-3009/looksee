@@ -50,6 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         camera.setMirror(settings.mirrorVideo)
         camera.setRotation(settings.rotation)
+        camera.selectCamera(settings.selectedCameraID)
+        mic.selectInput(settings.selectedMicrophoneID)
 
         // If the app is launched while a Notch Trigger setting is already on, refresh()
         // inside configureNotch has already installed the trigger window.
@@ -235,12 +237,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     PanelController.openPrivacySettings(camera: false)
                 }
             )
-            settingsWindowController = SettingsWindowController(
+            let controller = SettingsWindowController(
                 settings: settings,
                 camera: camera,
                 mic: mic,
                 actions: actions
             )
+            controller.onClose = { [weak self, weak controller] in
+                DispatchQueue.main.async {
+                    guard let self, self.settingsWindowController === controller else { return }
+                    self.settingsWindowController = nil
+                }
+            }
+            settingsWindowController = controller
         }
         settingsWindowController?.present()
     }

@@ -248,6 +248,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         applyLevel(keepInFront: settings.keepInFront)
         panel.makeKey()
+        updateGlobalMonitor()
     }
 
     func handleAnchorChange() {
@@ -355,6 +356,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             applyAspectRatio(mode: .smart, mask: settings.windowMask, lock: settings.lockAspectRatio)
             applyLevel(keepInFront: settings.keepInFront)
             panel.makeKey()
+            updateGlobalMonitor()
         }
 
         dragStartFrame = panel.frame
@@ -399,6 +401,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             panel.level = .floating
             panel.isFloatingPanel = true
             panel.makeKey()
+            updateGlobalMonitor()
         } else {
             guard let saved = preSnapFrame else { return }
             preSnapFrame = nil
@@ -427,6 +430,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             }
             applyLevel(keepInFront: settings.keepInFront)
             panel.makeKey()
+            updateGlobalMonitor()
         }
     }
 
@@ -438,12 +442,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func installMonitors() {
         removeMonitors()
-
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] _ in
-            DispatchQueue.main.async {
-                self?.closeIfPopover()
-            }
-        }
+        updateGlobalMonitor()
 
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]) { [weak self] event in
             guard let self, self.isVisible else { return event }
@@ -481,6 +480,23 @@ final class PanelController: NSObject, NSWindowDelegate {
                 self.close()
             }
             return event
+        }
+    }
+
+    /// A global mouse monitor is only needed to dismiss a popover. Smart windows,
+    /// the Snap editor, and hidden panels use their own focus/close handling.
+    private func updateGlobalMonitor() {
+        let needed = isVisible && settings.windowMode == .popover && model.snapDraft == nil
+        if needed {
+            guard globalMonitor == nil else { return }
+            globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] _ in
+                DispatchQueue.main.async {
+                    self?.closeIfPopover()
+                }
+            }
+        } else if let globalMonitor {
+            NSEvent.removeMonitor(globalMonitor)
+            self.globalMonitor = nil
         }
     }
 
